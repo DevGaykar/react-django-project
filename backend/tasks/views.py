@@ -1,5 +1,6 @@
 from rest_framework.decorators import  api_view
 from rest_framework.response import Response
+from rest_framework import status
 
 from .models  import Task
 from  .serializers  import TaskSerializer
@@ -24,3 +25,53 @@ def task_list(request):
 
         return Response(serializer.errors,status=400)
 
+@api_view(['GET','DELETE','PUT','PATCH'])
+def task_detail(request,pk):
+    try:
+        task = Task.objects.get(pk=pk)
+
+    except Task.DoesNotExist:
+        return  Response(
+            {"error":"Task not found"},
+            status=status.HTTP_404_NOT_FOUND
+        )
+
+    if request.method ==  'GET':
+        serializer = TaskSerializer(task)
+        return Response(serializer.data)
+
+    elif request.method == 'PUT':
+        serializer = TaskSerializer(task,request.data)
+
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+
+        return Response(
+            serializer.error,
+            status=status.HTTP_404_BAD_REQUEST
+        )
+    
+    elif request.method == 'PATCH':
+            serializer = TaskSerializer(
+                task,
+                data=request.data,
+                partial=True
+            )
+    
+            if serializer.is_valid():
+                serializer.save()
+                return Response(serializer.data)
+    
+            return Response(
+                serializer.error,
+                status=status.HTTP_404_BAD_REQUEST
+            )
+    elif request.method  ==  'DELETE':
+        task.delete()
+
+        return Response(
+            {"message":"Task delete successfully"},
+            status=status.HTTP_200_OK
+        )
+    

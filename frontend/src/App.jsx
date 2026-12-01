@@ -1,184 +1,133 @@
-
-// import { useEffect, useState } from 'react';
-// import api from './services/api';
-// import './App.css';
-
-// function App() {
-//   const [tasks, setTasks] = useState([]);
-//   const [loading, setLoading] = useState(true);
-//   const [error, setError] = useState('');
-
-//   useEffect(() => {
-//     api.get('tasks/')
-//       .then(response => {
-//         setTasks(response.data);
-//       })
-//       .catch(error => {
-//         console.error(error);
-//         setError('Unable to load tasks. Please try again.');
-//       })
-//       .finally(() => {
-//         setLoading(false);
-//       });
-//   }, []);
-
-//   const completedTasks = tasks.filter(task => task.completed).length;
-//   const pendingTasks = tasks.length - completedTasks;
-
-//   return (
-//     <div className="app">
-//       <header className="navbar">
-//         <div className="logo">
-//           <span className="logo-icon">✓</span>
-//           TaskFlow
-//         </div>
-//         <span className="nav-label">My Workspace</span>
-//       </header>
-
-//       <main className="container">
-
-//         <section className="welcome">
-//           <div>
-//             <p className="subtitle">YOUR PERSONAL WORKSPACE</p>
-//             <h1>My Tasks</h1>
-//             <p className="description">
-//               Stay organized. Get things done.
-//             </p>
-//           </div>
-
-//           <div className="date-badge">
-//             ✨ Stay productive
-//           </div>
-//         </section>
-
-//         <section className="stats">
-
-//           <div className="stat-card">
-//             <div className="stat-icon purple">📋</div>
-//             <div>
-//               <p>Total Tasks</p>
-//               <h2>{tasks.length}</h2>
-//             </div>
-//           </div>
-
-//           <div className="stat-card">
-//             <div className="stat-icon green">✓</div>
-//             <div>
-//               <p>Completed</p>
-//               <h2>{completedTasks}</h2>
-//             </div>
-//           </div>
-
-//           <div className="stat-card">
-//             <div className="stat-icon orange">◷</div>
-//             <div>
-//               <p>Pending</p>
-//               <h2>{pendingTasks}</h2>
-//             </div>
-//           </div>
-
-//         </section>
-
-//         <section className="task-section">
-
-//           <div className="section-heading">
-//             <div>
-//               <h2>All Tasks</h2>
-//               <p>Manage your daily activities</p>
-//             </div>
-
-//             <span className="task-count">
-//               {tasks.length} Tasks
-//             </span>
-//           </div>
-
-//           {loading ? (
-//             <div className="message">
-//               Loading your tasks...
-//             </div>
-//           ) : error ? (
-//             <div className="message error">
-//               {error}
-//             </div>
-//           ) : tasks.length === 0 ? (
-//             <div className="empty-state">
-//               <div className="empty-icon">📝</div>
-//               <h3>No tasks yet!</h3>
-//               <p>Your tasks will appear here once you create them.</p>
-//             </div>
-//           ) : (
-//             <div className="task-list">
-//               {tasks.map(task => (
-//                 <div className="task-card" key={task.id}>
-
-//                   <div className="task-left">
-//                     <div className={`task-check ${task.completed ? 'done' : ''}`}>
-//                       {task.completed ? '✓' : ''}
-//                     </div>
-
-//                     <div>
-//                       <h3 className={task.completed ? 'completed-title' : ''}>
-//                         {task.title}
-//                       </h3>
-//                       <span className="task-id">
-//                         Task #{task.id}
-//                       </span>
-//                     </div>
-//                   </div>
-
-//                   <span className={`status ${task.completed ? 'completed' : 'pending'}`}>
-//                     {task.completed ? 'Completed' : 'Pending'}
-//                   </span>
-
-//                 </div>
-//               ))}
-//             </div>
-//           )}
-
-//         </section>
-
-//         <footer>
-//           Made with ❤️ using React & Django REST Framework
-//         </footer>
-
-//       </main>
-//     </div>
-//   );
-// }
-
-// export default App;
-
+// import "./App.css";
 import { useEffect, useState } from "react";
-import api from "./services/api";
+import {
+    getTask,
+    createTask,
+    // updateTask,
+    patchTask,
+    deleteTask
+
+} from "./services/api";
 
 function App() {
 
     const [tasks, setTasks] = useState([]);
+    const [title, setTitle] = useState("");
 
-    useEffect(() => {
+    // get data
+    const fetchTasks = async ()  => {
+        try{
+            const response = await getTask();
+            setTasks(response.data);
+        }catch(error){
+            console.error("Error fetching tasks:",error);
+        }
+    };
 
-        api.get("tasks/")
-            .then(response => {
-                setTasks(response.data);
-            })
-            .catch(error => {
-                console.error(error);
+    useEffect (()  =>  {
+        fetchTasks();
+    },[]);
+
+    // create data
+    const handleCreate =  async (e) => {
+        e.preventDefault();
+
+        if (!title.trim()) return;
+
+        try{
+            await createTask({
+                title: title,
+                complete: false
             });
 
-    }, []);
+            setTitle("");
+            fetchTasks();
+        }catch(error){
+            console.error("Error Creating task:",error);
+        }
+    };
 
-    return (
-        <div>
-            <h1>My Tasks</h1>
+    // update patch
+    const handlePatch  = async (task) => {
+        try  {
+            await patchTask(task.id,{
+                completed: !task.completed
+            });
 
-            {tasks.map(task => (
+            fetchTasks();
+        }catch(error){
+            console.error("Error updating Task:",error);
+        }
+    };
+
+    const handleDelete = async (id) => {
+        try {
+            await deleteTask(id);
+            fetchTasks();
+        }catch(error){
+            console.error("Error  deleting task",error);
+        }
+    };
+
+return (
+        <div style={{ padding: "30px" }}>
+
+            <h1>Task Manager</h1>
+
+            {/* Create Task */}
+            <form onSubmit={handleCreate}>
+
+                <input
+                    type="text"
+                    placeholder="Enter task"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                />
+
+                <button type="submit">
+                    Add Task
+                </button>
+
+            </form>
+
+            <hr />
+
+            {/* Display Tasks */}
+            {tasks.map((task) => (
+
                 <div key={task.id}>
-                    {task.title}
+
+                    <span
+                        style={{
+                            textDecoration: task.completed
+                                ? "line-through"
+                                : "none"
+                        }}
+                    >
+                        {task.title}
+                    </span>
+
+                    <button
+                        onClick={() => handlePatch(task)}
+                    >
+                        {task.completed
+                            ? "Mark Pending"
+                            : "Complete"}
+                    </button>
+
+                    <button
+                        onClick={() => handleDelete(task.id)}
+                    >
+                        Delete
+                    </button>
+
                 </div>
+
             ))}
 
         </div>
     );
+
 }
 
 export default App;
