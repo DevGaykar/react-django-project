@@ -1,4 +1,4 @@
-// import "./App.css";
+import "./App.css";
 import { useEffect, useState } from "react";
 import {
     getTask,
@@ -70,64 +70,91 @@ function App() {
     };
 
 return (
-        <div style={{ padding: "30px" }}>
+    <div className="page">
+        <div className="container">
 
-            <h1>Task Manager</h1>
+            <h1 className="heading">My Task Manager</h1>
+
+            <p className="subtitle">
+                Stay organized. Get things done.
+            </p>
 
             {/* Create Task */}
-            <form onSubmit={handleCreate}>
+            <form onSubmit={handleCreate} className="form">
 
                 <input
                     type="text"
-                    placeholder="Enter task"
+                    placeholder="What needs to be done?"
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
+                    className="input"
                 />
 
-                <button type="submit">
-                    Add Task
+                <button type="submit" className="addButton">
+                    + Add Task
                 </button>
 
             </form>
 
-            <hr />
-
             {/* Display Tasks */}
-            {tasks.map((task) => (
+            <div className="taskList">
 
-                <div key={task.id}>
+                <h3 className="sectionTitle">
+                    My Tasks ({tasks.length})
+                </h3>
 
-                    <span
-                        style={{
-                            textDecoration: task.completed
-                                ? "line-through"
-                                : "none"
-                        }}
-                    >
-                        {task.title}
-                    </span>
+                {tasks.length === 0 ? (
+                    <p className="empty">
+                        No tasks yet. Add your first task!
+                    </p>
+                ) : (
 
-                    <button
-                        onClick={() => handlePatch(task)}
-                    >
-                        {task.completed
-                            ? "Mark Pending"
-                            : "Complete"}
-                    </button>
+                    tasks.map((task) => (
 
-                    <button
-                        onClick={() => handleDelete(task.id)}
-                    >
-                        Delete
-                    </button>
+                        <div key={task.id} className="taskCard">
 
-                </div>
+                            <span
+                                className={`taskText ${
+                                    task.completed ? "completed" : ""
+                                }`}
+                            >
+                                {task.title}
+                            </span>
 
-            ))}
+                            <div className="actions">
+
+                                <button
+                                    onClick={() => handlePatch(task)}
+                                    className={`completeButton ${
+                                        task.completed
+                                            ? "pendingButton"
+                                            : "successButton"
+                                    }`}
+                                >
+                                    {task.completed
+                                        ? "Pending"
+                                        : "Complete"}
+                                </button>
+
+                                <button
+                                    onClick={() => handleDelete(task.id)}
+                                    className="deleteButton"
+                                >
+                                    Delete
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    ))
+                )}
+
+            </div>
 
         </div>
-    );
-
+    </div>
+);
 }
 
 export default App;
